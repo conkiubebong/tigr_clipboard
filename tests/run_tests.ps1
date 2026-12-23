@@ -27,6 +27,12 @@ Step 'windows build' { & $Daomai build --path . tests\test_clipboard.tg -o out\t
 Step 'windows run' { & .\out\test_clipboard.exe }
 
 if (-not $NoLinux) {
+    $wslOk = $false
+    try { $null = & wsl.exe -d $Distro -- true 2>$null; $wslOk = ($LASTEXITCODE -eq 0) } catch { $wslOk = $false }
+    if (-not $wslOk) { Write-Host "SKIP Linux tests: WSL distribution '$Distro' is not available"; $NoLinux = $true }
+}
+
+if (-not $NoLinux) {
     $wslRoot = (wsl -d $Distro -- wslpath -a ($root -replace '\\', '/')).Trim()
     # Cross-build the Linux test from the Windows host
     Step 'linux build' { & $Daomai build --path . tests\test_clipboard_linux.tg -o out\test_clipboard_linux.elf --target linux-x64 }
@@ -36,3 +42,4 @@ if (-not $NoLinux) {
 
 if ($fail -gt 0) { Write-Host "$fail step(s) failed"; exit 1 }
 Write-Host 'all steps passed'
+exit 0
