@@ -14,7 +14,7 @@
     "windows",
     "linux"
   ],
-  "latest": "v0.2.1",
+  "latest": "v0.2.2",
   "versions": {
     "v0.1.0": {
       "url": "https://github.com/conkiubebong/tigr-clipboard/releases/download/v0.1.0/tigr-clipboard-v0.1.0.zip",
@@ -32,6 +32,12 @@
       "url": "https://github.com/conkiubebong/tigr_clipboard/releases/download/v0.2.1/tigr_clipboard-v0.2.1.zip",
       "sha256": "d85f6e8de3a097677b58dc771e60fe7f75aff8fdca92f01a63a889b7a28c72fb",
       "date": "2026-12-15",
+      "dependencies": {}
+    },
+    "v0.2.2": {
+      "url": "https://github.com/conkiubebong/tigr_clipboard/releases/download/v0.2.2/tigr_clipboard-v0.2.2.zip",
+      "sha256": "01a59836bfcd2c1be2da3ebc5f33ae5940131b9e9a5e3c358fea8e03cc2d3e93",
+      "date": "2026-12-24",
       "dependencies": {}
     }
   },
