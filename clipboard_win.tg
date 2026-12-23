@@ -68,6 +68,10 @@ def GlobalUnlock(hMem: int) -> u32:
 def GlobalFree(hMem: int) -> int:
     pass
 
+@extern("C", dll="kernel32.dll")
+def Sleep(milliseconds: u32) -> None:
+    pass
+
 # ------------------------------------------------------------ constants ---
 
 CF_UNICODETEXT: int = 13
@@ -75,6 +79,17 @@ CF_DIB: int = 8
 GMEM_MOVEABLE: int = 2
 
 # ------------------------------------------------------------ helpers ---
+
+def _open_clipboard() -> bool:
+    """Open the clipboard, waiting up to about a second while another process holds it."""
+    attempt: int = 0
+    while attempt < 100:
+        if int(OpenClipboard(0)) != 0:
+            return True
+        Sleep(u32(10))
+        attempt += 1
+    return False
+
 
 def _alloc_moveable(size: int) -> int:
     return GlobalAlloc(u32(GMEM_MOVEABLE), u64(size))
@@ -144,7 +159,7 @@ def clipboard_has_image() -> bool:
 
 def clipboard_get_text() -> str:
     """Return clipboard text as str, or "" when unavailable."""
-    if int(OpenClipboard(0)) == 0:
+    if not _open_clipboard():
         return ""
     hMem: int = GetClipboardData(u32(CF_UNICODETEXT))
     if hMem == 0:
@@ -172,7 +187,7 @@ def clipboard_set_text(text: str) -> None:
         return
     _write_utf16z(ptr, text)
     GlobalUnlock(hMem)
-    if int(OpenClipboard(0)) == 0:
+    if not _open_clipboard():
         GlobalFree(hMem)
         return
     EmptyClipboard()
@@ -184,7 +199,7 @@ def clipboard_set_text(text: str) -> None:
 
 def clipboard_clear() -> None:
     """Empty the clipboard."""
-    if int(OpenClipboard(0)) == 0:
+    if not _open_clipboard():
         return
     EmptyClipboard()
     CloseClipboard()
@@ -199,7 +214,7 @@ def clipboard_clear() -> None:
 
 def clipboard_get_image() -> ClipboardImage:
     """Return clipboard image as RGBA ClipboardImage, or empty when unavailable."""
-    if int(OpenClipboard(0)) == 0:
+    if not _open_clipboard():
         return ClipboardImage(i64(0), i64(0), [])
     hMem: int = GetClipboardData(u32(CF_DIB))
     if hMem == 0:
@@ -306,7 +321,7 @@ def clipboard_set_image(width: i64, height: i64, bytes: list[u8]) -> None:
 
     GlobalUnlock(hMem)
 
-    if int(OpenClipboard(0)) == 0:
+    if not _open_clipboard():
         GlobalFree(hMem)
         return
     EmptyClipboard()
